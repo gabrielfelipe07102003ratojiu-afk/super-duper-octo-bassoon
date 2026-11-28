@@ -46,7 +46,6 @@
   /* PRESENÇA */
   .section-label { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:.15em; text-transform:uppercase; margin-bottom:10px; }
 
-  .treino-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:8px; }
   .treino-date-input { background:var(--panel); border:1px solid var(--border); border-radius:4px; color:var(--white); font-family:'Space Mono',monospace; font-size:12px; padding:8px 12px; outline:none; }
   .treino-date-input:focus { border-color:var(--amber); }
   .btn { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:8px 14px; border-radius:4px; border:none; cursor:pointer; transition:all .15s; }
@@ -54,8 +53,6 @@
   .btn-amber:hover { opacity:.85; }
   .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--muted); }
   .btn-ghost:hover { border-color:var(--amber); color:var(--amber); }
-  .btn-green { background:var(--green); color:var(--black); font-weight:700; }
-  .btn-green:hover { opacity:.85; }
   .btn-red { background:transparent; border:1px solid var(--red-dim); color:var(--red); font-size:9px; padding:4px 8px; }
   .btn-red:hover { background:var(--red-dim); }
 
@@ -93,6 +90,16 @@
   .hist-item.collapsed .hist-nomes { display:none; }
 
   /* RANKING */
+  .period-tabs { display:flex; gap:6px; margin-bottom:12px; }
+  .period-btn { flex:1; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:8px 4px; background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:4px; cursor:pointer; transition:all .15s; }
+  .period-btn.active { background:#130B02; border-color:var(--amber); color:var(--amber); }
+  .period-nav { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .period-nav button { background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'Space Mono',monospace; font-size:16px; width:32px; height:32px; border-radius:3px; cursor:pointer; }
+  .period-nav button:hover:not(:disabled) { border-color:var(--amber); color:var(--amber); }
+  .period-nav button:disabled { opacity:.3; cursor:default; }
+  .period-nav span { flex:1; text-align:center; font-family:'Space Mono',monospace; font-size:11px; color:var(--white); }
+  .period-info { font-family:'Space Mono',monospace; font-size:10px; color:var(--muted); text-align:center; margin-bottom:12px; }
+
   .ranking-list { display:flex; flex-direction:column; gap:6px; }
   .rank-row { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:4px; padding:12px 14px; }
   .rank-pos { font-family:'Space Mono',monospace; font-size:14px; font-weight:700; color:var(--muted); min-width:28px; }
@@ -146,7 +153,7 @@
     </div>
   </div>
   <div id="treino-hoje" style="display:none">
-    <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <div>
         <div class="section-label">Treino de hoje</div>
         <div id="treino-hoje-data" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--amber);"></div>
@@ -161,7 +168,7 @@
         <div class="export-label">Mensagem para o grupo</div>
         <div class="export-text" id="export-text"></div>
         <div class="export-actions">
-          <button class="btn btn-amber" onclick="copiarExport()">Copiar</button>
+          <button class="btn btn-amber" onclick="copiarTexto('export-text', this)">Copiar</button>
           <button class="btn btn-ghost" onclick="fecharExport()">Fechar</button>
         </div>
       </div>
@@ -171,7 +178,7 @@
         <div class="export-label">Cola isso no chat do Claude</div>
         <div class="export-text" id="relatorio-jiu-text"></div>
         <div class="export-actions">
-          <button class="btn btn-amber" onclick="copiarRelatorioJiu()">Copiar</button>
+          <button class="btn btn-amber" onclick="copiarTexto('relatorio-jiu-text', this)">Copiar</button>
           <button class="btn btn-ghost" onclick="document.getElementById('relatorio-jiu-area').style.display='none'">Fechar</button>
         </div>
       </div>
@@ -189,9 +196,31 @@
 
 <!-- RANKING -->
 <div class="panel" id="panel-ranking">
-  <div class="section-label" style="margin-bottom:12px;">Presença acumulada</div>
+  <div class="period-tabs">
+    <button class="period-btn active" data-p="semana" onclick="setPeriodo('semana')">Semana</button>
+    <button class="period-btn" data-p="mes" onclick="setPeriodo('mes')">Mês</button>
+    <button class="period-btn" data-p="ano" onclick="setPeriodo('ano')">Ano</button>
+    <button class="period-btn" data-p="geral" onclick="setPeriodo('geral')">Geral</button>
+  </div>
+  <div class="period-nav" id="period-nav">
+    <button id="nav-prev" onclick="navPeriodo(-1)">‹</button>
+    <span id="period-label"></span>
+    <button id="nav-next" onclick="navPeriodo(1)">›</button>
+  </div>
+  <div class="period-info" id="period-info"></div>
   <div class="ranking-list" id="ranking-list">
     <div class="empty-state">Nenhum dado ainda.</div>
+  </div>
+  <button class="btn btn-amber" style="width:100%;margin-top:16px;" onclick="gerarResumoGrupo()">📤 Resumo pro grupo</button>
+  <div id="export-rank-area" style="display:none">
+    <div class="export-box">
+      <div class="export-label">Mensagem para o grupo</div>
+      <div class="export-text" id="export-rank-text"></div>
+      <div class="export-actions">
+        <button class="btn btn-amber" onclick="copiarTexto('export-rank-text', this)">Copiar</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('export-rank-area').style.display='none'">Fechar</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -227,6 +256,8 @@ let state = {
   treinos: [], // [{data, presentes:[]}]
   treinoAtivo: null // data string YYYY-MM-DD
 };
+let rankPeriodo = 'semana';
+let rankOffset = 0;
 
 function salvar() {
   try { localStorage.setItem('jiu_placar', JSON.stringify(state)); } catch(e) {}
@@ -244,7 +275,6 @@ function init() {
   const hoje = hojeStr();
   document.getElementById('hoje-display').textContent = formatarData(hoje);
   document.getElementById('modal-data').value = hoje;
-  // verificar se há treino hoje
   const treinoHoje = state.treinos.find(t => t.data === hoje);
   if (treinoHoje) {
     state.treinoAtivo = hoje;
@@ -256,15 +286,53 @@ function init() {
 }
 
 // ── HELPERS ──────────────────────────────────────────────────
-function hojeStr() {
-  return new Date().toISOString().slice(0,10);
-}
+const MESES_CURTOS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_LONGOS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function pad(n) { return String(n).padStart(2,'0'); }
+function toStr(dt) { return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`; }
+function hojeStr() { return toStr(new Date()); } // data local (não UTC)
+function fmtCurto(str) { const [y,m,d] = str.split('-'); return `${d}/${m}`; }
+function plural(n, s, p) { return `${n} ${n!==1 ? p : s}`; }
+
 function formatarData(str) {
   const [y,m,d] = str.split('-');
   const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const dt = new Date(y, m-1, d);
-  return `${dias[dt.getDay()]} ${d}/${meses[m-1]}/${y}`;
+  return `${dias[dt.getDay()]} ${d}/${MESES_CURTOS[m-1]}/${y}`;
+}
+
+// ── PERÍODOS ──────────────────────────────────────────────────
+function periodoRange(tipo, offset) {
+  const agora = new Date();
+  if (tipo === 'semana') {
+    const dow = agora.getDay();
+    const seg = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - (dow === 0 ? 6 : dow - 1) + offset * 7);
+    const dom = new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + 6);
+    const ini = toStr(seg), fim = toStr(dom);
+    return { ini, fim, label: `${fmtCurto(ini)} — ${fmtCurto(fim)}` };
+  }
+  if (tipo === 'mes') {
+    const p = new Date(agora.getFullYear(), agora.getMonth() + offset, 1);
+    const u = new Date(p.getFullYear(), p.getMonth() + 1, 0);
+    return { ini: toStr(p), fim: toStr(u), label: `${MESES_LONGOS[p.getMonth()]}/${p.getFullYear()}` };
+  }
+  if (tipo === 'ano') {
+    const y = agora.getFullYear() + offset;
+    return { ini: `${y}-01-01`, fim: `${y}-12-31`, label: String(y) };
+  }
+  return { ini: '0000-01-01', fim: '9999-12-31', label: 'Desde o início' };
+}
+
+function treinosNoPeriodo(r) {
+  return state.treinos.filter(t => t.data >= r.ini && t.data <= r.fim);
+}
+
+function contagemPeriodo(r) {
+  const ts = treinosNoPeriodo(r);
+  return state.alunos
+    .map(nome => ({ nome, total: ts.filter(t => t.presentes.includes(nome)).length }))
+    .sort((a,b) => b.total - a.total || a.nome.localeCompare(b.nome));
 }
 
 // ── TABS ──────────────────────────────────────────────────────
@@ -288,7 +356,6 @@ function fecharModal() {
 function confirmarNovoTreino() {
   const data = document.getElementById('modal-data').value;
   if (!data) return;
-  // verificar se já existe
   if (!state.treinos.find(t => t.data === data)) {
     state.treinos.push({ data, presentes: [] });
     state.treinos.sort((a,b) => b.data.localeCompare(a.data));
@@ -315,14 +382,12 @@ function renderPresenca() {
   document.getElementById('treino-hoje-data').textContent = formatarData(treino.data);
   document.getElementById('export-area').style.display = 'none';
 
-  // summary
   const total = state.alunos.length;
   const presentes = treino.presentes.length;
   document.getElementById('presenca-summary').innerHTML =
     `<span class="summary-pill pill-green">${presentes} presente${presentes!==1?'s':''}</span>` +
     `<span class="summary-pill pill-muted">${total - presentes} ausente${(total-presentes)!==1?'s':''}</span>`;
 
-  // lista
   const lista = document.getElementById('lista-presenca');
   lista.innerHTML = '';
   if (state.alunos.length === 0) {
@@ -330,7 +395,6 @@ function renderPresenca() {
     return;
   }
 
-  // ordenar: presentes primeiro
   const sorted = [...state.alunos].sort((a,b) => {
     const ap = treino.presentes.includes(a) ? 1 : 0;
     const bp = treino.presentes.includes(b) ? 1 : 0;
@@ -392,29 +456,50 @@ function renderHistorico() {
 }
 
 // ── RANKING ──────────────────────────────────────────────────
+function setPeriodo(p) {
+  rankPeriodo = p;
+  rankOffset = 0;
+  renderRanking();
+}
+
+function navPeriodo(dir) {
+  rankOffset = Math.min(0, rankOffset + dir);
+  renderRanking();
+}
+
 function renderRanking() {
+  document.querySelectorAll('.period-btn').forEach(b => b.classList.toggle('active', b.dataset.p === rankPeriodo));
+
+  const r = periodoRange(rankPeriodo, rankOffset);
+  const nav = document.getElementById('period-nav');
+  nav.style.display = rankPeriodo === 'geral' ? 'none' : 'flex';
+  document.getElementById('period-label').textContent = r.label;
+  document.getElementById('nav-next').disabled = rankOffset >= 0;
+
+  const nTreinos = treinosNoPeriodo(r).length;
+  document.getElementById('period-info').textContent = plural(nTreinos, 'treino', 'treinos') + ' no período';
+
   const el = document.getElementById('ranking-list');
   if (state.alunos.length === 0) {
     el.innerHTML = '<div class="empty-state">Nenhum aluno cadastrado ainda.</div>';
     return;
   }
-  const contagem = state.alunos.map(nome => ({
-    nome,
-    total: state.treinos.filter(t => t.presentes.includes(nome)).length
-  })).sort((a,b) => b.total - a.total);
 
+  const contagem = contagemPeriodo(r);
   const max = contagem[0]?.total || 1;
   const medalhas = ['🥇','🥈','🥉'];
   const classes = ['gold','silver','bronze'];
 
-  el.innerHTML = contagem.map((a, i) => `
+  el.innerHTML = contagem.map((a, i) => {
+    const temMedalha = i < 3 && a.total > 0;
+    return `
     <div class="rank-row">
-      <div class="rank-pos ${classes[i]||''}">${medalhas[i] || (i+1)}</div>
+      <div class="rank-pos ${temMedalha ? classes[i] : ''}">${temMedalha ? medalhas[i] : (i+1)}</div>
       <div class="rank-nome">${a.nome}</div>
-      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${max>0?(a.total/max*100):0}%"></div></div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${a.total/max*100}%"></div></div>
       <div class="rank-num">${a.total}</div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 // ── GERENCIAR ALUNOS ──────────────────────────────────────────
@@ -456,30 +541,50 @@ function renderAlunosGerenciar() {
 }
 
 // ── EXPORT ──────────────────────────────────────────────────
+function linhasTop(r, n = 3) {
+  const top = contagemPeriodo(r).filter(a => a.total > 0).slice(0, n);
+  if (top.length === 0) return '(sem treinos)';
+  const med = ['🥇','🥈','🥉'];
+  return top.map((a,i) => `${med[i]} ${a.nome} — ${plural(a.total, 'treino', 'treinos')}`).join('\n');
+}
+
+function blocoTops() {
+  const s = periodoRange('semana', 0);
+  const m = periodoRange('mes', 0);
+  const a = periodoRange('ano', 0);
+  let txt =
+`🏆 TOP 3 DA SEMANA (${s.label}):
+${linhasTop(s)}
+
+📅 TOP 3 DO MÊS (${m.label}):
+${linhasTop(m)}
+
+📆 TOP 3 DE ${a.label}:
+${linhasTop(a)}`;
+  // geral só aparece quando já existem treinos de anos anteriores
+  if (state.treinos.some(t => t.data < a.ini)) {
+    txt += `
+
+🏅 TOP 3 GERAL:
+${linhasTop(periodoRange('geral', 0))}`;
+  }
+  return txt;
+}
+
 function gerarExport() {
   const treino = state.treinos.find(t => t.data === state.treinoAtivo);
   if (!treino) return;
 
-  const contagem = state.alunos.map(nome => ({
-    nome, total: state.treinos.filter(t => t.presentes.includes(nome)).length
-  })).sort((a,b) => b.total - a.total);
-
   const linhaPresentes = treino.presentes.length > 0
     ? treino.presentes.map(n => `✅ ${n}`).join('\n')
     : '(nenhum registrado)';
-
-  const linhaRanking = contagem.slice(0,5).map((a,i) => {
-    const med = ['🥇','🥈','🥉','4️⃣','5️⃣'][i];
-    return `${med} ${a.nome} — ${a.total} treino${a.total!==1?'s':''}`;
-  }).join('\n');
 
   const texto = `🥋 TREINO — ${formatarData(treino.data)}
 
 PRESENTES (${treino.presentes.length}):
 ${linhaPresentes}
 
-🏆 RANKING GERAL:
-${linhaRanking}
+${blocoTops()}
 
 OSS! 💪`;
 
@@ -488,10 +593,25 @@ OSS! 💪`;
   document.getElementById('export-area').scrollIntoView({behavior:'smooth'});
 }
 
-function copiarExport() {
-  const texto = document.getElementById('export-text').textContent;
+function gerarResumoGrupo() {
+  const s = periodoRange('semana', 0);
+  const n = treinosNoPeriodo(s).length;
+
+  const texto = `🥋 RESUMO DA SEMANA (${s.label})
+${plural(n, 'treino', 'treinos')} na semana
+
+${blocoTops()}
+
+OSS! 💪`;
+
+  document.getElementById('export-rank-text').textContent = texto;
+  document.getElementById('export-rank-area').style.display = 'block';
+  document.getElementById('export-rank-area').scrollIntoView({behavior:'smooth'});
+}
+
+function copiarTexto(id, btn) {
+  const texto = document.getElementById(id).textContent;
   navigator.clipboard.writeText(texto).then(() => {
-    const btn = event.target;
     btn.textContent = 'Copiado!';
     setTimeout(() => btn.textContent = 'Copiar', 2000);
   });
@@ -509,19 +629,15 @@ function gerarRelatorioJiu() {
   const totalTreinos = state.treinos.length;
   const totalAlunos = state.alunos.length;
 
-  // ranking completo
-  const contagem = state.alunos.map(nome => ({
-    nome,
-    total: state.treinos.filter(t => t.presentes.includes(nome)).length
-  })).sort((a,b) => b.total - a.total);
+  const contagem = contagemPeriodo(periodoRange('geral', 0));
 
   const linhaPresentes = treino.presentes.length > 0
     ? treino.presentes.map(n => `  ✅ ${n}`).join('\n')
     : '  (nenhum registrado)';
 
-  const linhaAusentes = state.alunos.filter(n => !treino.presentes.includes(n));
-  const linhaAusentesStr = linhaAusentes.length > 0
-    ? linhaAusentes.map(n => `  ❌ ${n}`).join('\n')
+  const ausentes = state.alunos.filter(n => !treino.presentes.includes(n));
+  const linhaAusentesStr = ausentes.length > 0
+    ? ausentes.map(n => `  ❌ ${n}`).join('\n')
     : '  (todos presentes)';
 
   const linhaRanking = contagem.map((a,i) => {
@@ -541,20 +657,13 @@ Ausentes:
 ${linhaAusentesStr}
 
 RANKING GERAL (${totalTreinos} treinos registrados):
-${linhaRanking}`;
+${linhaRanking}
+
+${blocoTops()}`;
 
   document.getElementById('relatorio-jiu-text').textContent = texto;
   document.getElementById('relatorio-jiu-area').style.display = 'block';
   document.getElementById('relatorio-jiu-area').scrollIntoView({behavior:'smooth'});
-}
-
-function copiarRelatorioJiu() {
-  const texto = document.getElementById('relatorio-jiu-text').textContent;
-  navigator.clipboard.writeText(texto).then(() => {
-    const btn = event.target;
-    btn.textContent = 'Copiado!';
-    setTimeout(() => btn.textContent = 'Copiar', 2000);
-  });
 }
 
 // ── START ──────────────────────────────────────────────────────
